@@ -11,6 +11,15 @@ const { contextBridge, ipcRenderer } = require('electron');
 //       the web app degrades embeds to "open in browser" launch cards.
 //   window.fwwOps — the notification/badge bridge the shell-push module calls.
 
+// DEPENDS: every ipcRenderer.send/invoke/on channel name below must exactly match an
+// ipcMain.on/handle registration (or a webContents.send) in main.js -- no shared import
+// enforces this string match:
+//   app:version              -> main.js ipcMain.handle('app:version')
+//   app:open-external        -> main.js ipcMain.handle('app:open-external')
+//   updater:status    (recv) -> main.js autoUpdater 'update-available' handler (~line 373)
+//   fwwops:notify             -> main.js ipcMain.on('fwwops:notify')
+//   fwwops:set-badge          -> main.js ipcMain.on('fwwops:set-badge')
+//   fwwops:activate-notification (recv) -> main.js webContents.send (~line 337)
 contextBridge.exposeInMainWorld('__fwwDesktop', {
   isDesktop: true,
   app: 'fww-ops',
