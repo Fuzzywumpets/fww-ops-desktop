@@ -23,10 +23,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build NSIS installer
+      - name: Build NSIS installer (signed when signing secrets are present)
         run: npm run dist
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Windows code-signing cert (base64 PFX) + its password. scripts/with-signing.mjs
+          # maps these onto electron-builder's CSC_LINK / CSC_KEY_PASSWORD. If these repo
+          # secrets are unset the build is UNSIGNED rather than failing.
+          # DEPENDS: names must match scripts/with-signing.mjs AND the Doppler secret names
+          # in fww-shared/prd (WINDOWS_CSC_LINK / WINDOWS_CSC_KEY_PASSWORD).
+          WINDOWS_CSC_LINK: ${{ secrets.WINDOWS_CSC_LINK }}
+          WINDOWS_CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CSC_KEY_PASSWORD }}
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4

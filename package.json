@@ -1,13 +1,13 @@
 {
   "name": "fww-ops-desktop",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "description": "Fuzzywumpets Ops — desktop shell with auto-update + embedded app views",
   "author": "Fuzzywumpets",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win",
-    "dist:dir": "electron-builder --win --dir",
+    "dist": "node scripts/with-signing.mjs electron-builder --win",
+    "dist:dir": "node scripts/with-signing.mjs electron-builder --win --dir",
     "icons": "powershell -ExecutionPolicy Bypass -File tools/make-icons.ps1 && node tools/make-ico.js",
     "postinstall": "electron-builder install-app-deps"
   },
@@ -24,9 +24,10 @@
     "productName": "Fuzzywumpets Ops",
     "copyright": "Copyright © 2026 Fuzzywumpets",
     "icon": "assets/icon.png",
+    "asar": true,
     "publish": {
       "provider": "github",
-      "owner": "fuzzyalex84",
+      "owner": "Fuzzywumpets",
       "repo": "fww-ops-desktop"
     },
     "win": {
