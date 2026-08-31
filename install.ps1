@@ -1,16 +1,18 @@
-# Fuzzywumpets Ops — one-line installer.
+# Fuzzywumpets Ops — internal rollout helper.
 #
-#   irm https://raw.githubusercontent.com/fuzzyalex84/fww-ops-desktop/master/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/Fuzzywumpets/fww-ops-desktop/master/install.ps1 | iex
 #
-# Downloads the latest release and installs it SILENTLY (per-user, no admin). This
-# path has NONE of the double-click friction — no browser Captcha, no SmartScreen
-# "unknown publisher", no "mark as safe" — because a programmatic download isn't
-# tagged with Mark-of-the-Web and a silent install never shows the SmartScreen
-# dialog. After the first install the app auto-updates itself, so you only run this
-# once per PC.
+# Installs the latest SIGNED Fuzzywumpets Ops release on a company machine, per-user
+# (no admin). This is an internal deployment convenience for our own staff PCs — the
+# same job an MDM/Intune package would do — NOT a way around Windows security. The
+# app is Authenticode-signed as "Fuzzywumpets"; run scripts/trust-publisher.ps1 first
+# (or see the README) if you want the signature to show as trusted on this machine.
+#
+# A single individual can equally just download the signed installer from the
+# Releases page and double-click it — see the README.
 
 $ErrorActionPreference = 'Stop'
-$repo = 'fuzzyalex84/fww-ops-desktop'
+$repo = 'Fuzzywumpets/fww-ops-desktop'
 
 Write-Host "Fetching the latest Fuzzywumpets Ops release..." -ForegroundColor Cyan
 $rel   = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest" -Headers @{ 'User-Agent' = 'fww-ops-install' }
@@ -21,7 +23,11 @@ $out = Join-Path $env:TEMP $asset.name
 Write-Host ("Downloading {0} ({1:N1} MB)..." -f $asset.name, ($asset.size / 1MB)) -ForegroundColor Cyan
 Invoke-WebRequest $asset.browser_download_url -OutFile $out -UseBasicParsing
 
-Write-Host "Installing (silent, per-user)..." -ForegroundColor Cyan
+# Show who signed it so the operator can confirm it's ours before installing.
+$sig = Get-AuthenticodeSignature $out
+Write-Host ("Signature: {0} — {1}" -f $sig.Status, ($sig.SignerCertificate.Subject)) -ForegroundColor DarkCyan
+
+Write-Host "Installing (per-user)..." -ForegroundColor Cyan
 $p = Start-Process $out -ArgumentList '/S' -Wait -PassThru
 if ($p.ExitCode -ne 0) { throw "Installer exited with code $($p.ExitCode)." }
 
